@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tableau de bord - Meyane QR</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <h1>Meyane QR</h1>
+      <div class="user-info">
+        <span><%= username %></span>
+        <a href="/logout" class="btn btn-small">Deconnexion</a>
+      </div>
+    </header>
+
+    <main>
+      <section class="qr-form-section">
+        <h2>Creer un QR Code</h2>
+        
+        <div class="form-group">
+          <label for="qrType">Type de contenu</label>
+          <select id="qrType" onchange="updateFormFields()">
+            <option value="text">Texte</option>
+            <option value="link">Lien</option>
+            <option value="phone">Numero de telephone</option>
+            <option value="whatsapp">Conversation WhatsApp</option>
+            <option value="whatsapp_message">WhatsApp avec message predefini</option>
+          </select>
+        </div>
+
+        <div id="textField" class="form-group">
+          <label for="textContent">Texte</label>
+          <textarea id="textContent" rows="3" placeholder="Entrez votre texte"></textarea>
+        </div>
+
+        <div id="linkField" class="form-group hidden">
+          <label for="linkContent">Lien URL</label>
+          <input type="url" id="linkContent" placeholder="https://example.com">
+        </div>
+
+        <div id="phoneField" class="form-group hidden">
+          <label for="phoneContent">Numero de telephone</label>
+          <input type="tel" id="phoneContent" placeholder="+33612345678">
+        </div>
+
+        <div id="whatsappField" class="form-group hidden">
+          <label for="whatsappPhone">Numero WhatsApp</label>
+          <input type="tel" id="whatsappPhone" placeholder="+33612345678">
+        </div>
+
+        <div id="whatsappMessageField" class="form-group hidden">
+          <label for="whatsappPhoneMsg">Numero WhatsApp</label>
+          <input type="tel" id="whatsappPhoneMsg" placeholder="+33612345678">
+          <label for="whatsappMessage" style="margin-top: 10px;">Message predefini</label>
+          <textarea id="whatsappMessage" rows="2" placeholder="Votre message"></textarea>
+        </div>
+
+        <button onclick="generateQR()" class="btn btn-primary btn-block">Generer le QR Code</button>
+      </section>
+
+      <section id="resultSection" class="result-section hidden">
+        <h2>Votre QR Code</h2>
+        <div class="qr-preview">
+          <img id="qrImage" src="" alt="QR Code">
+        </div>
+        <div class="qr-actions">
+          <a id="downloadPng" href="#" download="qrcode.png" class="btn btn-secondary">Telecharger PNG</a>
+          <button onclick="downloadPDF()" class="btn btn-secondary">Telecharger PDF</button>
+        </div>
+      </section>
+
+      <section class="history-section">
+        <h2>Historique</h2>
+        <% if (qrCodes.length === 0) { %>
+          <p class="empty">Aucun QR code genere pour le moment.</p>
+        <% } else { %>
+          <div class="qr-grid">
+            <% qrCodes.forEach(qr => { %>
+              <div class="qr-item">
+                <span class="qr-type"><%= qr.type %></span>
+                <p class="qr-content"><%= qr.content %></p>
+                <span class="qr-date"><%= new Date(qr.created_at).toLocaleString('fr-FR') %></span>
+              </div>
+            <% }); %>
+          </div>
+        <% } %>
+      </section>
+    </main>
+  </div>
+
+  <script src="/js/app.js"></script>
+</body>
+</html>
