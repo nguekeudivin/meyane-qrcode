@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QR Code - Meyane</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body class="bg-gray-100">
+  <div class="max-w-xl mx-auto px-4 py-6">
+    <header class="flex justify-between items-center mb-6">
+      <h1 class="text-xl font-bold text-blue-600">Meyane QR</h1>
+      <a href="/" class="text-sm bg-gray-200 hover:bg-gray-300 text-gray-800 px-3 py-1.5 rounded-lg transition-colors">Retour</a>
+    </header>
+
+    <main>
+      <section class="bg-white rounded-2xl shadow-sm p-6 mb-5">
+        <span class="inline-block bg-blue-100 text-blue-800 text-xs font-bold uppercase px-3 py-1 rounded-full mb-3"><%= qr.type %></span>
+        <p class="text-base text-gray-800 break-all mb-2"><%= qr.content %></p>
+        <span class="text-sm text-gray-400"><%= new Date(qr.created_at).toLocaleString('fr-FR') %></span>
+        </section>
+
+      <section class="bg-white rounded-2xl shadow-sm p-6 mb-5">
+        <div class="flex items-center justify-between mb-4">
+            <h2 class="text-lg font-semibold text-gray-800">Votre QR Code</h2>
+           <button onclick="deleteAndGoHome(<%= qr.id %>)" class="w-10 h-10 flex items-center justify-center bg-red-500 hover:bg-red-600 text-white rounded-full transition-colors" title="Supprimer">
+             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
+           </button>
+        </div>
+        
+        <div class="mt-4 flex justify-center p-4 bg-gray-50 rounded-xl mb-4">
+          <img id="qrImage" src="<%= qrCode %>" alt="QR Code" class="max-w-full w-64">
+        </div>
+        <div class="flex gap-3">
+          <a id="downloadPng" href="<%= qrCode %>" download="qrcode.png" class="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-800 font-medium py-2.5 rounded-lg text-center transition-colors">Telecharger PNG</a>
+          <button onclick="downloadPDF()" class="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-800 font-medium py-2.5 rounded-lg transition-colors">Telecharger PDF</button>
+        </div>
+       
+      </section>
+    </main>
+  </div>
+
+  <script>
+    window.currentQR = '<%= qrCode %>';
+
+    function downloadPDF() {
+      if (!window.currentQR) return;
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+      const img = new Image();
+      img.onload = function() {
+        const pageWidth = doc.internal.pageSize.getWidth();
+        const imgWidth = 120;
+        const x = (pageWidth - imgWidth) / 2;
+        doc.setFontSize(18);
+        doc.text('QR Code', pageWidth / 2, 30, { align: 'center' });
+        doc.addImage(window.currentQR, 'PNG', x, 50, imgWidth, imgWidth);
+        doc.save('qrcode.pdf');
+      };
+      img.src = window.currentQR;
+    }
+
+    async function deleteAndGoHome(id) {
+      if (!confirm('Voulez-vous vraiment supprimer ce QR code ?')) return;
+      try {
+        const res = await fetch('/api/qr/' + id, { method: 'DELETE' });
+        const data = await res.json();
+        if (!data.success) throw new Error(data.error);
+        window.location.href = '/';
+      } catch (err) {
+        alert(err.message || 'Erreur lors de la suppression');
+      }
+    }
+  </script>
+</body>
+</html>

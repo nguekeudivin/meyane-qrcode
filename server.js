@@ -155,6 +155,51 @@ app.post('/api/qr/generate', requireAuth, async (req, res) => {
   }
 });
 
+app.delete('/api/qr/:id', requireAuth, async (req, res) => {
+  try {
+    const [result] = await db.execute(
+      'DELETE FROM qr_codes WHERE id = ? AND user_id = ?',
+      [req.params.id, req.session.userId]
+    );
+    if (result.affectedRows === 0) return res.status(404).json({ error: 'QR code non trouve' });
+    res.json({ success: true });
+  } catch (err) {
+    res.status(500).json({ error: 'Erreur suppression' });
+  }
+});
+
+app.get('/qr/:id', requireAuth, async (req, res) => {
+  try {
+    const [rows] = await db.execute(
+      'SELECT * FROM qr_codes WHERE id = ? AND user_id = ?',
+      [req.params.id, req.session.userId]
+    );
+    if (rows.length === 0) return res.status(404).send('QR code non trouve');
+
+    const qr = rows[0];
+    const dataUrl = await QRCode.toDataURL(qr.content, { width: 400, margin: 2 });
+    res.render('qr-detail', { qr, qrCode: dataUrl });
+  } catch (err) {
+    res.status(500).send('Erreur serveur');
+  }
+});
+
+app.get('/api/qr/:id/regenerate', requireAuth, async (req, res) => {
+  try {
+    const [rows] = await db.execute(
+      'SELECT * FROM qr_codes WHERE id = ? AND user_id = ?',
+      [req.params.id, req.session.userId]
+    );
+    if (rows.length === 0) return res.status(404).json({ error: 'QR code non trouve' });
+    
+    const qr = rows[0];
+    const dataUrl = await QRCode.toDataURL(qr.content, { width: 400, margin: 2 });
+    res.json({ success: true, qrCode: dataUrl, content: qr.content, type: qr.type });
+  } catch (err) {
+    res.status(500).json({ error: 'Erreur regeneration QR code' });
+  }
+});
+
 app.listen(PORT, () => {
   initDb();
   console.log(`Serveur demarre sur http://localhost:${PORT}`);
